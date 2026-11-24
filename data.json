@@ -1,0 +1,721 @@
+{
+  "$defs": {
+    "BoundingBox": {
+      "additionalProperties": true,
+      "properties": {
+        "left": {
+          "title": "Left",
+          "type": "number"
+        },
+        "top": {
+          "title": "Top",
+          "type": "number"
+        },
+        "width": {
+          "title": "Width",
+          "type": "number"
+        },
+        "height": {
+          "title": "Height",
+          "type": "number"
+        }
+      },
+      "required": [
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "title": "BoundingBox",
+      "type": "object"
+    },
+    "ConfigExecutor": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "ConfigExecutor",
+          "default": "ConfigExecutor",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/LockClassExecutor"
+        },
+        "type": {
+          "const": "executor",
+          "default": "executor",
+          "title": "Type",
+          "type": "string"
+        },
+        "field": {
+          "const": "dependentDropdownlist",
+          "default": "dependentDropdownlist",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "target": "value",
+      "title": "Task",
+      "type": "object"
+    },
+    "Image": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "uID": {
+          "title": "Uid",
+          "type": "string"
+        },
+        "mimeType": {
+          "enum": [
+            "image/jpg",
+            "image/png",
+            "image/gif"
+          ],
+          "title": "Mimetype",
+          "type": "string"
+        },
+        "encoding": {
+          "enum": [
+            "base64",
+            "bytes"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        },
+        "r_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "title": "R Key"
+        },
+        "shape_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shape Key"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "type",
+        "uID",
+        "mimeType",
+        "encoding"
+      ],
+      "title": "Image",
+      "type": "object"
+    },
+    "InputDetections": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "inputDetections",
+          "default": "inputDetections",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "items": {
+            "$ref": "#/$defs/TrackedDetection"
+          },
+          "title": "Value",
+          "type": "array"
+        },
+        "type": {
+          "const": "list",
+          "default": "list",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "Tracked Detections",
+      "type": "object"
+    },
+    "InputImage": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "inputImage",
+          "default": "inputImage",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/Image"
+        },
+        "type": {
+          "const": "object",
+          "default": "object",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "Image",
+      "type": "object"
+    },
+    "LeadMargin": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "leadMargin",
+          "default": "leadMargin",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "default": 3,
+          "minimum": 1,
+          "title": "Value",
+          "type": "integer"
+        },
+        "type": {
+          "const": "number",
+          "default": "number",
+          "title": "Type",
+          "type": "string"
+        },
+        "field": {
+          "const": "textInput",
+          "default": "textInput",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "title": "Lead Margin",
+      "type": "object"
+    },
+    "LockClassConfigs": {
+      "additionalProperties": true,
+      "properties": {
+        "minVotes": {
+          "$ref": "#/$defs/MinVotes"
+        },
+        "voteConfidence": {
+          "$ref": "#/$defs/VoteConfidence"
+        },
+        "leadMargin": {
+          "$ref": "#/$defs/LeadMargin"
+        },
+        "switchAfter": {
+          "$ref": "#/$defs/SwitchAfter"
+        },
+        "stateTtl": {
+          "$ref": "#/$defs/StateTtl"
+        },
+        "reattachWindow": {
+          "$ref": "#/$defs/ReattachWindow"
+        },
+        "reattachIou": {
+          "$ref": "#/$defs/ReattachIou"
+        }
+      },
+      "title": "LockClassConfigs",
+      "type": "object"
+    },
+    "LockClassExecutor": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "LockClass",
+          "default": "LockClass",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LockClassRequest"
+            },
+            {
+              "$ref": "#/$defs/LockClassResponse"
+            }
+          ],
+          "title": "Value"
+        },
+        "type": {
+          "const": "object",
+          "default": "object",
+          "title": "Type",
+          "type": "string"
+        },
+        "field": {
+          "const": "option",
+          "default": "option",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "target": {
+        "value": 0
+      },
+      "title": "Lock Class",
+      "type": "object"
+    },
+    "LockClassInputs": {
+      "additionalProperties": true,
+      "properties": {
+        "inputDetections": {
+          "$ref": "#/$defs/InputDetections"
+        },
+        "inputImage": {
+          "$ref": "#/$defs/InputImage"
+        }
+      },
+      "required": [
+        "inputDetections",
+        "inputImage"
+      ],
+      "title": "LockClassInputs",
+      "type": "object"
+    },
+    "LockClassOutputs": {
+      "additionalProperties": true,
+      "properties": {
+        "outputDetections": {
+          "$ref": "#/$defs/OutputDetections"
+        }
+      },
+      "required": [
+        "outputDetections"
+      ],
+      "title": "LockClassOutputs",
+      "type": "object"
+    },
+    "LockClassRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "inputs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LockClassInputs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "configs": {
+          "$ref": "#/$defs/LockClassConfigs"
+        }
+      },
+      "target": "configs",
+      "title": "LockClassRequest",
+      "type": "object"
+    },
+    "LockClassResponse": {
+      "additionalProperties": true,
+      "properties": {
+        "outputs": {
+          "$ref": "#/$defs/LockClassOutputs"
+        }
+      },
+      "required": [
+        "outputs"
+      ],
+      "title": "LockClassResponse",
+      "type": "object"
+    },
+    "MinVotes": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "minVotes",
+          "default": "minVotes",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "default": 10,
+          "minimum": 1,
+          "title": "Value",
+          "type": "integer"
+        },
+        "type": {
+          "const": "number",
+          "default": "number",
+          "title": "Type",
+          "type": "string"
+        },
+        "field": {
+          "const": "textInput",
+          "default": "textInput",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "title": "Minimum Votes",
+      "type": "object"
+    },
+    "OutputDetections": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "outputDetections",
+          "default": "outputDetections",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "items": {
+            "$ref": "#/$defs/TrackedDetection"
+          },
+          "title": "Value",
+          "type": "array"
+        },
+        "type": {
+          "const": "list",
+          "default": "list",
+          "title": "Type",
+          "type": "string"
+        },
+        "listen": {
+          "const": "continuous",
+          "default": "continuous",
+          "title": "Listen",
+          "type": "string"
+        },
+        "branch": {
+          "default": "forward",
+          "enum": [
+            "forward",
+            "stop"
+          ],
+          "title": "Branch",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "Detections",
+      "type": "object"
+    },
+    "PackageConfigs": {
+      "additionalProperties": true,
+      "properties": {
+        "executor": {
+          "$ref": "#/$defs/ConfigExecutor"
+        }
+      },
+      "required": [
+        "executor"
+      ],
+      "title": "PackageConfigs",
+      "type": "object"
+    },
+    "ReattachIou": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "reattachIou",
+          "default": "reattachIou",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "default": 0.3,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Value",
+          "type": "number"
+        },
+        "type": {
+          "const": "number",
+          "default": "number",
+          "title": "Type",
+          "type": "string"
+        },
+        "field": {
+          "const": "textInput",
+          "default": "textInput",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "title": "Reattach IoU",
+      "type": "object"
+    },
+    "ReattachWindow": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "reattachWindow",
+          "default": "reattachWindow",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "default": 30,
+          "minimum": 0,
+          "title": "Value",
+          "type": "integer"
+        },
+        "type": {
+          "const": "number",
+          "default": "number",
+          "title": "Type",
+          "type": "string"
+        },
+        "field": {
+          "const": "textInput",
+          "default": "textInput",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "title": "Reattach Window",
+      "type": "object"
+    },
+    "StateTtl": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "stateTtl",
+          "default": "stateTtl",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "default": 300,
+          "minimum": 1,
+          "title": "Value",
+          "type": "integer"
+        },
+        "type": {
+          "const": "number",
+          "default": "number",
+          "title": "Type",
+          "type": "string"
+        },
+        "field": {
+          "const": "textInput",
+          "default": "textInput",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "title": "State TTL",
+      "type": "object"
+    },
+    "SwitchAfter": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "switchAfter",
+          "default": "switchAfter",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "default": 15,
+          "minimum": 1,
+          "title": "Value",
+          "type": "integer"
+        },
+        "type": {
+          "const": "number",
+          "default": "number",
+          "title": "Type",
+          "type": "string"
+        },
+        "field": {
+          "const": "textInput",
+          "default": "textInput",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "title": "Switch After",
+      "type": "object"
+    },
+    "TrackedDetection": {
+      "additionalProperties": true,
+      "properties": {
+        "boundingBox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoundingBox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "confidence": {
+          "title": "Confidence",
+          "type": "number"
+        },
+        "classLabel": {
+          "title": "Classlabel",
+          "type": "string"
+        },
+        "classId": {
+          "title": "Classid",
+          "type": "integer"
+        },
+        "trackerID": {
+          "title": "Trackerid",
+          "type": "integer"
+        },
+        "imgUID": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Imguid"
+        },
+        "classLocked": {
+          "default": false,
+          "title": "Classlocked",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "confidence",
+        "classLabel",
+        "classId",
+        "trackerID"
+      ],
+      "title": "TrackedDetection",
+      "type": "object"
+    },
+    "VoteConfidence": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "const": "voteConfidence",
+          "default": "voteConfidence",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "default": 0.6,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Value",
+          "type": "number"
+        },
+        "type": {
+          "const": "number",
+          "default": "number",
+          "title": "Type",
+          "type": "string"
+        },
+        "field": {
+          "const": "textInput",
+          "default": "textInput",
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "title": "Vote Confidence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "properties": {
+    "type": {
+      "const": "component",
+      "default": "component",
+      "title": "Type",
+      "type": "string"
+    },
+    "name": {
+      "const": "LockClass",
+      "default": "LockClass",
+      "title": "Name",
+      "type": "string"
+    },
+    "configs": {
+      "$ref": "#/$defs/PackageConfigs"
+    },
+    "uID": {
+      "title": "Uid",
+      "type": "string"
+    },
+    "flowUID": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Flowuid"
+    },
+    "matchedID": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Matchedid"
+    },
+    "debug": {
+      "default": "False",
+      "title": "Debug",
+      "type": "string"
+    },
+    "api": {
+      "default": "False",
+      "title": "Api",
+      "type": "string"
+    }
+  },
+  "required": [
+    "configs",
+    "uID"
+  ],
+  "title": "PackageModel",
+  "type": "object"
+}

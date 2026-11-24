@@ -3,3 +3,6 @@ __pycache__/
 *.bak
 .venv/
 *.zip
+build/
+dist/
+*.egg-info/
