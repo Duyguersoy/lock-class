@@ -1,20 +1,19 @@
-﻿import unittest
-from unittest.mock import patch
+import unittest
+from unittest.mock import Mock
+from types import SimpleNamespace
+
+from sdks.novavision.src.base.response import Response as SDKResponse
 
 from sdks.novavision.src.base.request import Request
 from src.executors.LockClass import LockClass
 from src.models.PackageModel import PackageModel
 
 
-class CapturedResponse:
-    def __init__(self, context, model):
-        self.model = model
-
-    def response(self):
-        # Validate the outgoing model again, including its response branch.
-        data = self.model.model_dump(mode="json")
-        validated = PackageModel.model_validate(data)
-        return validated.model_dump(mode="json")
+def validate_response(model):
+    if not isinstance(model, PackageModel):
+        raise AssertionError("Executor must return a PackageModel.")
+    data = model.model_dump(mode="json")
+    return PackageModel.model_validate(data).model_dump(mode="json")
 
 
 def request_data(frame, node="lock-node-1", class_id=0):
@@ -77,17 +76,13 @@ def request_data(frame, node="lock-node-1", class_id=0):
 
 class ExecutorIntegrationTests(unittest.TestCase):
     def setUp(self):
-        self.bootstrap = LockClass.bootstrap()
+        self.bootstrap = LockClass.bootstrap(config={})
 
     def run_frame(self, frame, node="lock-node-1", class_id=0):
         request = Request(request_data(frame, node, class_id))
         executor = LockClass(request, self.bootstrap)
 
-        with patch(
-            "src.executors.LockClass.SDKResponse",
-            CapturedResponse,
-        ):
-            result = executor.run()
+        result = validate_response(executor.run())
 
         payload = result["configs"]["executor"]["value"]["value"]
         self.assertIn("outputs", payload)
@@ -113,8 +108,7 @@ class ExecutorIntegrationTests(unittest.TestCase):
                 data = request_data(frame)
                 data["flowUID"] = flow
                 executor = LockClass(Request(data), self.bootstrap)
-                with patch("src.executors.LockClass.SDKResponse", CapturedResponse):
-                    output = executor.run()
+                output = validate_response(executor.run())
         result = output["configs"]["executor"]["value"]["value"]["outputs"]
         self.assertFalse(result["outputDetections"]["value"][0]["classLocked"])
 
@@ -125,6 +119,47 @@ class ExecutorIntegrationTests(unittest.TestCase):
         other = self.run_frame(1, node="lock-node-2", class_id=2)
         self.assertFalse(other["classLocked"])
         self.assertEqual(other["classId"], 2)
+
+
+    def test_sdk_bootstrap_accepts_configuration(self):
+        state = LockClass.bootstrap(config=request_data(1))
+        self.assertIsInstance(state, dict)
+        self.assertIn("class_lock_states", state)
+        self.assertIn("class_lock_guard", state)
+
+    def test_sdk_publishes_exactly_one_response(self):
+        mqtt = SimpleNamespace(_publish=Mock())
+        bootstrap = LockClass.bootstrap(config={})
+        bootstrap.update({
+            "application": SimpleNamespace(get_matching=lambda: {}),
+            "redis_db": SimpleNamespace(),
+            "mqtt_client": mqtt,
+        })
+
+        data = request_data(1)
+        data["api"] = "True"
+        data["flowUID"] = "contract-flow"
+        executor = LockClass(Request(data), bootstrap)
+
+        model = executor.run()
+        validate_response(model)
+        mqtt._publish.assert_not_called()
+
+        SDKResponse(context=executor, model=model).response()
+        mqtt._publish.assert_called_once()
+
+        import json
+        topic, message = mqtt._publish.call_args.args
+        response = json.loads(message)
+        self.assertEqual(topic, "response")
+        self.assertEqual(response["status"], "success")
+        self.assertEqual(response["name"], "TrackClassLock")
+        self.assertEqual(response["flowUID"], "contract-flow")
+        self.assertEqual(response["uID"], "lock-node-1")
+        outputs = response["configs"]["executor"]["value"]["value"]["outputs"]
+        self.assertIn("outputDetections", outputs)
+        self.assertEqual(outputs["outputDetections"]["branch"], "forward")
+
 
 
 if __name__ == "__main__":

@@ -1,59 +1,131 @@
-# Lock Class
+﻿# Track Class Lock
 
-Stabilizes tracked detection classes with confidence-filtered votes. A class locks
-when its vote count reaches minVotes and its lead reaches leadMargin. Switching
-requires switchAfter consecutive qualifying observations of the same challenger.
+## Overview
 
-## Inputs and state
+TrackClassLock is a NovaVision component that stabilizes tracked object classes
+using confidence-filtered temporal voting.
 
-- inputDetections: list with trackerID (integer), classId, classLabel, confidence,
-  optional boundingBox (left, top, width, height) and imgUID.
-- inputImage: SDK Image with metadata.frame_index (nonnegative integer), optional
-  metadata.loop (default 0) and metadata.video_end.
-- Frames must strictly increase within a flow/node and loop. A loop change resets
-  history. video_end resets history after processing the final frame.
-- State belongs to (flowUID, node uID). Supply flowUID when sharing node IDs across
-  flows. Use separate nodes for independent cameras; arbitrary multi-camera input
-  on one node is not supported.
-- State is process-local. Multiple worker processes do not share votes; restarting
-  the service loses history. The bootstrap guard serializes access but does not
-  reorder frames.
-- stateTtl and reattachWindow are frame counts, not seconds. TTL is applied when
-  a frame is processed, not by a background timer.
-- IoU reattachment is a spatial heuristic, not identity recognition. A new ID near
-  another object's old box can inherit its history. Set reattachWindow=0 to disable.
-- After locking, confidence is the mean of qualifying observations supporting the
-  locked class; it is not the current detector confidence or a calibrated probability.
+A class locks after reaching both the minimum vote count and the required lead.
+A locked class changes only after consecutive qualifying observations support
+the same challenger class.
 
-## Verification
+Package identity: `TrackClassLock`. Executor: `LockClass`.
 
-Core tests require only Python. Run from this directory:
+## Inputs
 
-```powershell
-python -m unittest discover -s tests -p test_class_lock.py -v
-python -m unittest discover -s tests -p test_confidence.py -v
-python -m unittest discover -s tests -p test_reattach.py -v
-python -m unittest discover -s tests -p test_validation.py -v
+| Name | Value | Requirements |
+| --- | --- | --- |
+| inputDetections | Flat list of tracked detections | Integer trackerID and classId, string classLabel, confidence in [0, 1] |
+| inputImage | One SDK Image | metadata.frame_index must be a nonnegative integer |
+
+Detections may contain boundingBox and imgUID. When supplied, imgUID must match
+the input image uID. IoU reattachment requires bounding boxes.
+
+Image metadata may include loop (nonnegative integer, default 0) and video_end
+(boolean or case-insensitive "true"/"false" string).
+
+Image bytes are not decoded, modified or copied into the output.
+
+## Configuration Parameters
+
+| Name | Default | Meaning |
+| --- | --- | --- |
+| minVotes | 10 | Qualifying votes required before locking |
+| voteConfidence | 0.6 | Minimum confidence for a vote |
+| leadMargin | 3 | Required vote lead over the runner-up |
+| switchAfter | 15 | Consecutive qualifying challenger observations |
+| stateTtl | 300 | Maximum unseen-track gap, in frame-index units |
+| reattachWindow | 30 | Maximum frame-index gap for history transfer; 0 disables it |
+| reattachIou | 0.3 | Minimum IoU for history transfer |
+
+## Outputs
+
+`outputDetections` is a flat list of tracked detections.
+
+- trackerID and detection order are preserved.
+- Before locking, the input class and confidence are preserved.
+- After locking, classId and classLabel identify the locked class.
+- Locked confidence is the mean of qualifying votes supporting that class.
+- classLocked indicates whether a class is locked.
+- Other detection fields are preserved.
+- An empty detection list produces an empty output list.
+
+The model schema documents outputStructure and outputNotes.
+
+## Use Case Examples
+
+Connect Video Feed File to YOLO Inference and Object Tracking.
+Connect Object Tracking detections and the corresponding Video Feed image
+to Track Class Lock.
+
+Use independent nodes for independent cameras. With the defaults, locking
+requires at least 10 qualifying votes and a lead of at least 3 votes.
+
+Set reattachWindow to 0 when history must never transfer between tracker IDs.
+
+## Limitations and Notes
+
+- Input is one image and a flat detection list per frame; batch image lists
+  are not supported.
+- The image source must provide metadata.frame_index. Camera executors that
+  omit it require a compatible upstream metadata source.
+- Frame indices must strictly increase. Missing indices break a challenger
+  streak; repeated or decreasing indices are rejected.
+- A loop change resets history. video_end clears node history after processing.
+- State is isolated by (flowUID, node uID) and is process-local.
+- Independent worker processes do not share history. Restarting loses history.
+- A node history expires after 900 seconds without successful processing.
+  Idle cleanup runs when a subsequent valid input reaches the shared registry.
+- Capacity limits: 128 node histories per bootstrap registry, 128 streams per
+  engine, 4096 retained/current track IDs per stream, and 256 distinct class IDs
+  across retained histories and the current frame.
+- Class labels are limited to 1024 characters. Limits are implementation
+  constants, not node configuration parameters.
+- Capacity violations raise errors rather than silently evicting active history.
+  Track capacity is checked before reattachment and may reject a frame even
+  when a possible transfer would reduce the retained track count.
+- Track expiry is evaluated when processing a frame; stateTtl is not seconds.
+- IoU reattachment is a spatial heuristic, not identity recognition.
+- Averaged supporting confidence is not a calibrated probability.
+- The component adds no direct external service connection, server or GPU
+  requirement. Messaging is handled by the NovaVision SDK.
+- PyTorch is the development image used for SDK tests. Other images have
+  not been validated.
+- Automated tests do not establish successful live deployment.
+  The reported deployment "pop" error remains unresolved.
+
+## Development
+
+Use the actual NovaVision SDK from the selected image; do not fabricate an SDK.
+
+Run the full suite in the configured SDK environment:
+
+```sh
+PYTHONPATH=/opt/project python -m unittest discover -s tests -v
 ```
 
-Full suite requires the actual NovaVision SDK on PYTHONPATH:
+Export the schema:
 
-```powershell
-python -m unittest discover -s tests -v
+```sh
+PYTHONPATH=/opt/project python apps/export.py
 ```
 
-Integration tests replace SDKResponse transport, so passing them does not verify
-MQTT/Redis delivery or a live NovaVision workflow.
+Build the wheel:
 
-## Review status
+```sh
+python setup.py bdist_wheel
+```
 
-20 core tests passed in Python 3.12. The actual SDK is unavailable in the review
-environment, so integration/schema validation must be rerun in the development
-SDK environment. No replacement SDK was fabricated.
+The executor implements bootstrap(config=...) and returns a PackageModel through
+src/utils/response.py. The SDK publishes the returned model.
 
-This review fixes validation before state changes and scopes history by flow/node.
-Existing parameter defaults are preserved (including reattachIou=0.3).
-apps/client.py, apps/export.py and package installation metadata are not yet present.
-Complete these against the current working NovaVision package template before
-creating the package. The supplied PDF guide includes older SDK examples and is
-not sufficient to certify current deployment compatibility.
+Create a branch from develop and open a PR targeting develop.
+Use Conventional Commits, for example:
+`fix(executor): return a model for SDK response routing`.
+
+Use the team's nv-spec-check, nv-lint and nv-commit-msg configuration.
+CI and pre-commit integration remain pending until the official configuration
+is available. Do not merge before the required checks pass.
+
+After PackageModel changes, refresh the Suite schema. New code reaches the
+device only after deployment from the configured repository branch.

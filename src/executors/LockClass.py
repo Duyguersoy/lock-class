@@ -6,26 +6,29 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 
 from threading import RLock
+from time import monotonic
 
 from sdks.novavision.src.base.component import Component
-from sdks.novavision.src.base.response import Response as SDKResponse
 
 if __package__:
     from ..models.PackageModel import (
-        PackageModel, LockClassRequest, LockClassResponse,
-        LockClassOutputs, OutputDetections,
+        PackageModel, LockClassRequest,
     )
     from ..utils.class_lock import ClassLock
+    from ..utils.response import build_response
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from src.models.PackageModel import (
-        PackageModel, LockClassRequest, LockClassResponse,
-        LockClassOutputs, OutputDetections,
+        PackageModel, LockClassRequest,
     )
     from src.utils.class_lock import ClassLock
+    from src.utils.response import build_response
 
 
 class LockClass(Component):
+    MAX_NODE_STATES = 128
+    IDLE_STATE_TTL_SECONDS = 900
+
     def __init__(self, request, bootstrap):
         super().__init__(request, bootstrap)
         self.request = request
@@ -46,7 +49,7 @@ class LockClass(Component):
             raise RuntimeError("LockClass.bootstrap() was not initialized.")
 
     @staticmethod
-    def bootstrap():
+    def bootstrap(config: dict = None) -> dict:
         return {
             "class_lock_states": {},
             "class_lock_guard": RLock(),
@@ -100,13 +103,24 @@ class LockClass(Component):
         states = self.bootstrap["class_lock_states"]
 
         with self.bootstrap["class_lock_guard"]:
+            now = monotonic()
+            expired = [
+                key for key, saved in states.items()
+                if now - saved["last_access"] >= self.IDLE_STATE_TTL_SECONDS
+            ]
+            for key in expired:
+                del states[key]
+
             state = states.get(node_id)
+            if state is None and len(states) >= self.MAX_NODE_STATES:
+                raise ValueError("Node history capacity exceeded.")
 
             if state is None or state["parameters"] != parameters:
                 state = {
                     "engine": ClassLock(**parameters),
                     "parameters": parameters,
                     "loop": loop,
+                    "last_access": now,
                 }
                 states[node_id] = state
 
@@ -122,6 +136,8 @@ class LockClass(Component):
                 frame_index=frame_index,
             )
 
+            state["last_access"] = now
+
             video_end = metadata.get("video_end", False)
             ended = (
                 video_end is True
@@ -134,17 +150,8 @@ class LockClass(Component):
                 engine.reset(node_id)
                 del states[node_id]
 
-        response_model = self.model.model_copy(deep=True)
-        response_model.configs.executor.value.value = LockClassResponse(
-            outputs=LockClassOutputs(
-                outputDetections=OutputDetections(value=result)
-            )
-        )
-
-        return SDKResponse(
-            context=self,
-            model=response_model,
-        ).response()
+        self.output_detections = result
+        return build_response(context=self)
 
 if __name__ == "__main__":
     from sdks.novavision.src.helper.executor import Executor

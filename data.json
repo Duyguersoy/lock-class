@@ -31,6 +31,7 @@
     },
     "ConfigExecutor": {
       "additionalProperties": true,
+      "description": "Select the package executor.",
       "properties": {
         "name": {
           "const": "ConfigExecutor",
@@ -57,6 +58,7 @@
       "required": [
         "value"
       ],
+      "shortDescription": "Select the package executor.",
       "target": "value",
       "title": "Task",
       "type": "object"
@@ -135,6 +137,7 @@
     },
     "InputDetections": {
       "additionalProperties": true,
+      "description": "Tracked detections belonging to the current input image.",
       "properties": {
         "name": {
           "const": "inputDetections",
@@ -159,11 +162,13 @@
       "required": [
         "value"
       ],
+      "shortDescription": "Tracked detections belonging to the current input image.",
       "title": "Tracked Detections",
       "type": "object"
     },
     "InputImage": {
       "additionalProperties": true,
+      "description": "A single SDK image carrying frame_index and optional loop and video_end metadata.",
       "properties": {
         "name": {
           "const": "inputImage",
@@ -184,11 +189,13 @@
       "required": [
         "value"
       ],
+      "shortDescription": "A single SDK image carrying frame_index and optional loop and video_end metadata.",
       "title": "Image",
       "type": "object"
     },
     "LeadMargin": {
       "additionalProperties": true,
+      "description": "Minimum vote lead over the second-ranked class before locking.",
       "properties": {
         "name": {
           "const": "leadMargin",
@@ -215,11 +222,13 @@
           "type": "string"
         }
       },
+      "shortDescription": "Minimum vote lead over the second-ranked class before locking.",
       "title": "Lead Margin",
       "type": "object"
     },
     "LockClassConfigs": {
       "additionalProperties": true,
+      "description": "Temporal voting and history-transfer settings.",
       "properties": {
         "minVotes": {
           "$ref": "#/$defs/MinVotes"
@@ -248,6 +257,7 @@
     },
     "LockClassExecutor": {
       "additionalProperties": true,
+      "description": "Stabilize tracked object classes across consecutive video frames.",
       "properties": {
         "name": {
           "const": "LockClass",
@@ -282,6 +292,7 @@
       "required": [
         "value"
       ],
+      "shortDescription": "Stabilize tracked object classes across consecutive video frames.",
       "target": {
         "value": 0
       },
@@ -290,6 +301,7 @@
     },
     "LockClassInputs": {
       "additionalProperties": true,
+      "description": "Image metadata and tracked detections for one frame.",
       "properties": {
         "inputDetections": {
           "$ref": "#/$defs/InputDetections"
@@ -307,6 +319,7 @@
     },
     "LockClassOutputs": {
       "additionalProperties": true,
+      "description": "Stabilized tracked detections for the current frame.",
       "properties": {
         "outputDetections": {
           "$ref": "#/$defs/OutputDetections"
@@ -320,6 +333,7 @@
     },
     "LockClassRequest": {
       "additionalProperties": false,
+      "description": "Inputs and configuration for the LockClass executor.",
       "properties": {
         "inputs": {
           "anyOf": [
@@ -342,6 +356,7 @@
     },
     "LockClassResponse": {
       "additionalProperties": true,
+      "description": "Outputs produced by the LockClass executor.",
       "properties": {
         "outputs": {
           "$ref": "#/$defs/LockClassOutputs"
@@ -355,6 +370,7 @@
     },
     "MinVotes": {
       "additionalProperties": true,
+      "description": "Minimum qualifying votes required before a class can lock.",
       "properties": {
         "name": {
           "const": "minVotes",
@@ -381,11 +397,40 @@
           "type": "string"
         }
       },
+      "shortDescription": "Minimum qualifying votes required before a class can lock.",
       "title": "Minimum Votes",
       "type": "object"
     },
     "OutputDetections": {
       "additionalProperties": true,
+      "description": "Tracked detections with stabilized class labels and class-lock status.",
+      "outputNotes": [
+        "One flat list per input frame; an empty detection list produces an empty list.",
+        "trackerID is required; boundingBox and imgUID may be absent or null.",
+        "Input detection fields are preserved except classId, classLabel, confidence and classLocked.",
+        "Before locking, the original class and confidence are preserved.",
+        "After locking, confidence is the mean of qualifying votes supporting the locked class.",
+        "classLocked indicates whether a class is currently locked.",
+        "Output order follows input order.",
+        "History is isolated by flowUID and node uID.",
+        "IoU reattachment is a spatial heuristic and does not guarantee object identity."
+      ],
+      "outputStructure": [
+        {
+          "boundingBox": {
+            "height": "float",
+            "left": "float",
+            "top": "float",
+            "width": "float"
+          },
+          "classId": "int",
+          "classLabel": "string",
+          "classLocked": "bool",
+          "confidence": "float",
+          "imgUID": "string | null",
+          "trackerID": "int"
+        }
+      ],
       "properties": {
         "name": {
           "const": "outputDetections",
@@ -425,11 +470,13 @@
       "required": [
         "value"
       ],
+      "shortDescription": "Tracked detections with stabilized class labels and class-lock status.",
       "title": "Detections",
       "type": "object"
     },
     "PackageConfigs": {
       "additionalProperties": true,
+      "description": "Executor configuration for TrackClassLock.",
       "properties": {
         "executor": {
           "$ref": "#/$defs/ConfigExecutor"
@@ -443,6 +490,7 @@
     },
     "ReattachIou": {
       "additionalProperties": true,
+      "description": "Minimum bounding-box IoU required for history transfer.",
       "properties": {
         "name": {
           "const": "reattachIou",
@@ -470,11 +518,13 @@
           "type": "string"
         }
       },
+      "shortDescription": "Minimum bounding-box IoU required for history transfer.",
       "title": "Reattach IoU",
       "type": "object"
     },
     "ReattachWindow": {
       "additionalProperties": true,
+      "description": "Maximum frame gap for transferring locked history to a new tracker ID.",
       "properties": {
         "name": {
           "const": "reattachWindow",
@@ -501,11 +551,13 @@
           "type": "string"
         }
       },
+      "shortDescription": "Maximum frame gap for transferring locked history to a new tracker ID.",
       "title": "Reattach Window",
       "type": "object"
     },
     "StateTtl": {
       "additionalProperties": true,
+      "description": "Maximum frame gap before an unseen track history expires.",
       "properties": {
         "name": {
           "const": "stateTtl",
@@ -532,11 +584,13 @@
           "type": "string"
         }
       },
+      "shortDescription": "Maximum frame gap before an unseen track history expires.",
       "title": "State TTL",
       "type": "object"
     },
     "SwitchAfter": {
       "additionalProperties": true,
+      "description": "Consecutive qualifying observations required to switch the locked class.",
       "properties": {
         "name": {
           "const": "switchAfter",
@@ -563,11 +617,13 @@
           "type": "string"
         }
       },
+      "shortDescription": "Consecutive qualifying observations required to switch the locked class.",
       "title": "Switch After",
       "type": "object"
     },
     "TrackedDetection": {
       "additionalProperties": true,
+      "description": "An SDK detection with a required tracker ID and class-lock status.",
       "properties": {
         "boundingBox": {
           "anyOf": [
@@ -625,6 +681,7 @@
     },
     "VoteConfidence": {
       "additionalProperties": true,
+      "description": "Minimum detection confidence required to contribute a vote.",
       "properties": {
         "name": {
           "const": "voteConfidence",
@@ -652,11 +709,13 @@
           "type": "string"
         }
       },
+      "shortDescription": "Minimum detection confidence required to contribute a vote.",
       "title": "Vote Confidence",
       "type": "object"
     }
   },
   "additionalProperties": true,
+  "description": "NovaVision component for stabilizing tracked object classes.",
   "properties": {
     "type": {
       "const": "component",

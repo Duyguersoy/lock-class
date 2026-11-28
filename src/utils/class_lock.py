@@ -4,6 +4,11 @@ from numbers import Real
 
 
 class ClassLock:
+    MAX_TRACKS = 4096
+    MAX_CLASSES = 256
+    MAX_STREAMS = 128
+    MAX_LABEL_LENGTH = 1024
+
     def __init__(
         self,
         min_votes=10,
@@ -33,6 +38,30 @@ class ClassLock:
         self.reattach_iou = reattach_iou
         self.streams = {}
 
+    def _check_capacity(self, detections, stream_id, frame_index):
+        if len(detections) > self.MAX_TRACKS:
+            raise ValueError("Frame exceeds the supported detection capacity.")
+
+        if stream_id not in self.streams and len(self.streams) >= self.MAX_STREAMS:
+            raise ValueError("Stream capacity exceeded; reset an unused stream.")
+
+        stream = self.streams.get(stream_id, {})
+        active = {
+            track_id: state
+            for track_id, state in stream.get("tracks", {}).items()
+            if frame_index - state["last_seen"] <= self.state_ttl
+        }
+
+        incoming_ids = {item["trackerID"] for item in detections}
+        if len(set(active) | incoming_ids) > self.MAX_TRACKS:
+            raise ValueError("Track history capacity exceeded.")
+
+        classes = {item["classId"] for item in detections}
+        for state in active.values():
+            classes.update(state["labels"])
+        if len(classes) > self.MAX_CLASSES:
+            raise ValueError("Class history capacity exceeded.")
+
     def reset(self, stream_id):
         self.streams.pop(stream_id, None)
 
@@ -42,6 +71,7 @@ class ClassLock:
 
         # Validate the entire frame before expiring, transferring or updating history.
         self._validate_frame(detections, frame_index)
+        self._check_capacity(detections, stream_id, frame_index)
         stream = self.streams.setdefault(
             stream_id, {"last_frame": None, "tracks": {}}
         )
@@ -169,6 +199,8 @@ class ClassLock:
             seen.add(item["trackerID"])
             if not isinstance(item.get("classLabel"), str):
                 raise ValueError("classLabel must be a string.")
+            if len(item["classLabel"]) > cls.MAX_LABEL_LENGTH:
+                raise ValueError("classLabel exceeds the supported length.")
             confidence = item.get("confidence")
             if not cls._finite(confidence) or not 0 <= confidence <= 1:
                 raise ValueError("confidence must be finite and between 0 and 1.")
