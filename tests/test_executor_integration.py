@@ -20,7 +20,7 @@ class CapturedResponse:
 def request_data(frame, node="lock-node-1", class_id=0):
     image_uid = f"frame-{frame}"
     return {
-        "name": "LockClass",
+        "name": "TrackClassLock",
         "type": "component",
         "uID": node,
         "configs": {
@@ -34,19 +34,23 @@ def request_data(frame, node="lock-node-1", class_id=0):
                         },
                         "inputs": {
                             "inputDetections": {
-                                "value": [{
-                                    "trackerID": 7,
-                                    "classId": class_id,
-                                    "classLabel": (
-                                        "person" if class_id == 0 else "car"
-                                    ),
-                                    "confidence": 0.9,
-                                    "imgUID": image_uid,
-                                    "boundingBox": {
-                                        "left": 10, "top": 20,
-                                        "width": 30, "height": 40,
-                                    },
-                                }],
+                                "value": [
+                                    {
+                                        "trackerID": 7,
+                                        "classId": class_id,
+                                        "classLabel": (
+                                            "person" if class_id == 0 else "car"
+                                        ),
+                                        "confidence": 0.9,
+                                        "imgUID": image_uid,
+                                        "boundingBox": {
+                                            "left": 10,
+                                            "top": 20,
+                                            "width": 30,
+                                            "height": 40,
+                                        },
+                                    }
+                                ],
                             },
                             "inputImage": {
                                 "value": {

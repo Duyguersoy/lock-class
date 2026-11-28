@@ -665,8 +665,8 @@
       "type": "string"
     },
     "name": {
-      "const": "LockClass",
-      "default": "LockClass",
+      "const": "TrackClassLock",
+      "default": "TrackClassLock",
       "title": "Name",
       "type": "string"
     },
