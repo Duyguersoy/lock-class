@@ -1,16 +1,28 @@
+import sys
+from pathlib import Path
+
+# Source layout: <image>/components/<package>/src/executors.
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+
 from threading import RLock
 
 from sdks.novavision.src.base.component import Component
 from sdks.novavision.src.base.response import Response as SDKResponse
 
-from ..models.PackageModel import (
-    PackageModel,
-    LockClassRequest,
-    LockClassResponse,
-    LockClassOutputs,
-    OutputDetections,
-)
-from ..utils.class_lock import ClassLock
+if __package__:
+    from ..models.PackageModel import (
+        PackageModel, LockClassRequest, LockClassResponse,
+        LockClassOutputs, OutputDetections,
+    )
+    from ..utils.class_lock import ClassLock
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from src.models.PackageModel import (
+        PackageModel, LockClassRequest, LockClassResponse,
+        LockClassOutputs, OutputDetections,
+    )
+    from src.utils.class_lock import ClassLock
 
 
 class LockClass(Component):
@@ -18,6 +30,7 @@ class LockClass(Component):
         super().__init__(request, bootstrap)
         self.request = request
         self.model = PackageModel.model_validate(request.data)
+        self.request.model = self.model
         self.payload = self.model.configs.executor.value.value
 
         if not isinstance(self.payload, LockClassRequest):
@@ -132,3 +145,10 @@ class LockClass(Component):
             context=self,
             model=response_model,
         ).response()
+
+if __name__ == "__main__":
+    from sdks.novavision.src.helper.executor import Executor
+
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: LockClass.py <topic>")
+    Executor(sys.argv[1]).run()
