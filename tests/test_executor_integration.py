@@ -1,8 +1,8 @@
-import unittest
+﻿import unittest
 from unittest.mock import patch
 
 from sdks.novavision.src.base.request import Request
-from src.executors.lock_class import LockClass
+from src.executors.LockClass import LockClass
 from src.models.PackageModel import PackageModel
 
 
@@ -84,7 +84,7 @@ class ExecutorIntegrationTests(unittest.TestCase):
         executor = LockClass(request, self.bootstrap)
 
         with patch(
-            "src.executors.lock_class.SDKResponse",
+            "src.executors.LockClass.SDKResponse",
             CapturedResponse,
         ):
             result = executor.run()
@@ -113,7 +113,7 @@ class ExecutorIntegrationTests(unittest.TestCase):
                 data = request_data(frame)
                 data["flowUID"] = flow
                 executor = LockClass(Request(data), self.bootstrap)
-                with patch("src.executors.lock_class.SDKResponse", CapturedResponse):
+                with patch("src.executors.LockClass.SDKResponse", CapturedResponse):
                     output = executor.run()
         result = output["configs"]["executor"]["value"]["value"]["outputs"]
         self.assertFalse(result["outputDetections"]["value"][0]["classLocked"])
@@ -129,3 +129,4 @@ class ExecutorIntegrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
