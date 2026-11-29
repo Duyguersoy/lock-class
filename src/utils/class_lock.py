@@ -73,7 +73,7 @@ def history_matches(old_boxes, new_boxes, threshold):
                 best_id, best_score = candidate, score
         if best_id is None:
             del pools[side][current]
-            path.pop()
+            #path.pop()
         elif len(path) >= 2 and path[-2] == (opposite, best_id):
             del pools[side][current], pools[opposite][best_id]
             del path[-2:]
