@@ -38,7 +38,7 @@ def process_node(states, node, parameters, metadata, detections, now, limit, ttl
         del states[key]
     if end:
         pass
-        #states.pop(node)
+        states.pop(node)
     else:
         states[node] = dict(engine=engine, parameters=parameters, loop=loop, last_access=now)
     return model
