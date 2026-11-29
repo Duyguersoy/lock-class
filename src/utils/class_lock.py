@@ -73,7 +73,7 @@ def history_matches(old_boxes, new_boxes, threshold):
                 best_id, best_score = candidate, score
         if best_id is None:
             del pools[side][current]
-            path.pop()
+            #path.pop()
         elif len(path) >= 2 and path[-2] == (opposite, best_id):
             del pools[side][current], pools[opposite][best_id]
             del path[-2:]
@@ -110,7 +110,8 @@ class ClassLock:
         self.streams = {}
 
     def reset(self, stream_id):
-        self.streams.pop(stream_id)
+        pass
+        #self.streams.pop(stream_id)
 
     def _boxes(self, detections):
         if not isinstance(detections, list):
@@ -204,7 +205,8 @@ class ClassLock:
                          and frame_index - v["last_seen"] <= self.reattach_window}
             new_boxes = {k: box for k, box in boxes.items() if k not in tracks and box is not None}
             for old, new in history_matches(old_boxes, new_boxes, self.reattach_iou):
-                transferred[new] = tracks.pop(old)
+                pass
+                #transferred[new] = tracks.pop(old)
         for detection in result:
             key = detection["trackerID"]
             if key in transferred:
