@@ -112,6 +112,16 @@ class ExecutorIntegrationTests(unittest.TestCase):
         result = output["configs"]["executor"]["value"]["value"]["outputs"]
         self.assertFalse(result["outputDetections"]["value"][0]["classLocked"])
 
+    def test_matched_nodes_do_not_share_votes(self):
+        for logical_node, frames in (("left", (1, 2, 3)), ("right", (1,))):
+            for frame in frames:
+                data = request_data(frame, node="shared-executor")
+                data["matchedID"] = logical_node
+                output = validate_response(LockClass(Request(data), self.bootstrap).run())
+            detections = output["configs"]["executor"]["value"]["value"]["outputs"]
+            self.assertEqual(detections["outputDetections"]["value"][0]["classLocked"],
+                             logical_node == "left")
+
     def test_nodes_do_not_share_votes(self):
         for frame in range(1, 4):
             self.run_frame(frame)

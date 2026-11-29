@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: core-tests
+        name: TrackClassLock core tests
+        language: system
+        entry: python apps/test_core.py
+        pass_filenames: false
+        always_run: true

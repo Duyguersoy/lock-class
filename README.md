@@ -1,4 +1,4 @@
-﻿# Track Class Lock
+# Track Class Lock
 
 ## Overview
 
@@ -71,8 +71,8 @@ Set reattachWindow to 0 when history must never transfer between tracker IDs.
   omit it require a compatible upstream metadata source.
 - Frame indices must strictly increase. Missing indices break a challenger
   streak; repeated or decreasing indices are rejected.
-- A loop change resets history. video_end clears node history after processing.
-- State is isolated by (flowUID, node uID) and is process-local.
+- A successful frame with a new loop or changed settings starts fresh history. video_end clears node history after processing.
+- State is process-local and isolated by flowUID, node uID and optional matchedID.
 - Independent worker processes do not share history. Restarting loses history.
 - A node history expires after 900 seconds without successful processing.
   Idle cleanup runs when a subsequent valid input reaches the shared registry.
@@ -92,7 +92,7 @@ Set reattachWindow to 0 when history must never transfer between tracker IDs.
 - PyTorch is the development image used for SDK tests. Other images have
   not been validated.
 - Automated tests do not establish successful live deployment.
-  The reported deployment "pop" error remains unresolved.
+  Deployment 14632 reported an unresolved flow-processing error.
 
 ## Development
 
@@ -119,13 +119,14 @@ python setup.py bdist_wheel
 The executor implements bootstrap(config=...) and returns a PackageModel through
 src/utils/response.py. The SDK publishes the returned model.
 
-Create a branch from develop and open a PR targeting develop.
+Use the develop branch for this repository.
 Use Conventional Commits, for example:
 `fix(executor): return a model for SDK response routing`.
 
-Use the team's nv-spec-check, nv-lint and nv-commit-msg configuration.
-CI and pre-commit integration remain pending until the official configuration
-is available. Do not merge before the required checks pass.
+Local pre-commit and GitHub Actions run the independent core tests with
+`python apps/test_core.py`. Run the full suite inside the selected SDK image
+for executor and transport coverage. The official nv-spec-check, nv-lint and
+nv-commit-msg hooks still need the team's configurations.
 
 After PackageModel changes, refresh the Suite schema. New code reaches the
 device only after deployment from the configured repository branch.

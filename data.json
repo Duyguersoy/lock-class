@@ -252,7 +252,8 @@
           "$ref": "#/$defs/ReattachIou"
         }
       },
-      "title": "LockClassConfigs",
+      "shortDescription": "Temporal voting and history-transfer settings.",
+      "title": "Class Lock Settings",
       "type": "object"
     },
     "LockClassExecutor": {
@@ -314,7 +315,8 @@
         "inputDetections",
         "inputImage"
       ],
-      "title": "LockClassInputs",
+      "shortDescription": "Image metadata and tracked detections for one frame.",
+      "title": "Frame Inputs",
       "type": "object"
     },
     "LockClassOutputs": {
@@ -328,7 +330,8 @@
       "required": [
         "outputDetections"
       ],
-      "title": "LockClassOutputs",
+      "shortDescription": "Stabilized tracked detections for the current frame.",
+      "title": "Frame Outputs",
       "type": "object"
     },
     "LockClassRequest": {
@@ -350,8 +353,9 @@
           "$ref": "#/$defs/LockClassConfigs"
         }
       },
+      "shortDescription": "Inputs and configuration for the LockClass executor.",
       "target": "configs",
-      "title": "LockClassRequest",
+      "title": "Lock Class Request",
       "type": "object"
     },
     "LockClassResponse": {
@@ -365,7 +369,8 @@
       "required": [
         "outputs"
       ],
-      "title": "LockClassResponse",
+      "shortDescription": "Outputs produced by the LockClass executor.",
+      "title": "Lock Class Response",
       "type": "object"
     },
     "MinVotes": {
@@ -412,7 +417,7 @@
         "After locking, confidence is the mean of qualifying votes supporting the locked class.",
         "classLocked indicates whether a class is currently locked.",
         "Output order follows input order.",
-        "History is isolated by flowUID and node uID.",
+        "History is isolated by flowUID, node uID and optional matchedID.",
         "IoU reattachment is a spatial heuristic and does not guarantee object identity."
       ],
       "outputStructure": [
@@ -485,7 +490,8 @@
       "required": [
         "executor"
       ],
-      "title": "PackageConfigs",
+      "shortDescription": "Executor configuration for TrackClassLock.",
+      "title": "Package Settings",
       "type": "object"
     },
     "ReattachIou": {
@@ -637,6 +643,8 @@
           "default": null
         },
         "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
           "title": "Confidence",
           "type": "number"
         },
@@ -676,7 +684,8 @@
         "classId",
         "trackerID"
       ],
-      "title": "TrackedDetection",
+      "shortDescription": "An SDK detection with a required tracker ID and class-lock status.",
+      "title": "Tracked Detection",
       "type": "object"
     },
     "VoteConfidence": {
@@ -775,6 +784,7 @@
     "configs",
     "uID"
   ],
-  "title": "PackageModel",
+  "shortDescription": "NovaVision component for stabilizing tracked object classes.",
+  "title": "Track Class Lock",
   "type": "object"
 }
