@@ -37,7 +37,7 @@ def process_node(states, node, parameters, metadata, detections, now, limit, ttl
     for key in expired:
         del states[key]
     if end:
-        states.pop(node, None)
+        states.pop(node)
     else:
         states[node] = dict(engine=engine, parameters=parameters, loop=loop, last_access=now)
     return model
