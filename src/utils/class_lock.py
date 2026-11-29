@@ -111,7 +111,7 @@ class ClassLock:
 
     def reset(self, stream_id):
         pass
-        self.streams.pop(stream_id)
+        #self.streams.pop(stream_id)
 
     def _boxes(self, detections):
         if not isinstance(detections, list):
