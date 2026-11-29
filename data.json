@@ -403,7 +403,7 @@
         }
       },
       "shortDescription": "Minimum qualifying votes required before a class can lock.",
-      "title": "Minimum Votes",
+      "title": "Minimum Votess",
       "type": "object"
     },
     "OutputDetections": {

@@ -1,4 +1,4 @@
-"""Public schema for the TrackClassLock component."""
+﻿"""Public schema for the TrackClassLock component."""
 
 from typing import Annotated, List, Literal, Optional, Union
 
@@ -29,7 +29,7 @@ class MinVotes(Config):
     field: Literal["textInput"] = "textInput"
 
     class Config:
-        title = "Minimum Votes"
+        title = "Minimum Votess"
         json_schema_extra = {
             "shortDescription": "Minimum qualifying votes required before a class can lock."
         }
