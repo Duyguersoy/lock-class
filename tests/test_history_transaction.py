@@ -57,6 +57,16 @@ class HistoryTests(unittest.TestCase):
             self.frame(2, video_end="maybe")
         self.frame(2)
 
+    def test_video_end_without_active_history(self):
+        for previous_frame in (None, 1):
+            with self.subTest(previous_frame=previous_frame):
+                self.states.clear()
+                if previous_frame is not None:
+                    self.frame(previous_frame)
+                result = self.frame(901, video_end=True)
+                self.assertEqual(result[0]["trackerID"], 7)
+                self.assertEqual(self.states, {})
+
     def test_matching_matches_sorted_edges_including_ties(self):
         rng = random.Random(918)
         for _ in range(200):

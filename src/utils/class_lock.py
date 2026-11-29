@@ -204,7 +204,6 @@ class ClassLock:
                          and frame_index - v["last_seen"] <= self.reattach_window}
             new_boxes = {k: box for k, box in boxes.items() if k not in tracks and box is not None}
             for old, new in history_matches(old_boxes, new_boxes, self.reattach_iou):
-                pass
                 transferred[new] = tracks.pop(old)
         for detection in result:
             key = detection["trackerID"]

@@ -36,9 +36,8 @@ def process_node(states, node, parameters, metadata, detections, now, limit, ttl
     model = respond(engine.process(detections, node, frame))
     for key in expired:
         del states[key]
-    if end:
-        pass
-        states.pop(node)
-    else:
+    if not end:
         states[node] = dict(engine=engine, parameters=parameters, loop=loop, last_access=now)
+    elif node in states:
+        del states[node]
     return model
