@@ -2,7 +2,7 @@
 
 from typing import Annotated, List, Literal, Optional, Union
 
-from pydantic import BeforeValidator, Field
+from pydantic import BeforeValidator, Field, model_validator
 from sdks.novavision.src.base.model import (
     Package, Config, Configs, Input, Inputs,
     Output, Outputs, Request, Response,
@@ -258,6 +258,14 @@ class LockClassRequest(Request):
 
     inputs: Optional[LockClassInputs] = None
     configs: LockClassConfigs = Field(default_factory=LockClassConfigs)
+
+    @model_validator(mode="before")
+    @classmethod
+    def unwrap_executor_name(cls, value):
+        # Suite includes the executor name inside the request during Run Flow.
+        if isinstance(value, dict) and value.get("name") == "LockClass":
+            return {key: item for key, item in value.items() if key != "name"}
+        return value
 
     class Config:
         title = "Lock Class Request"

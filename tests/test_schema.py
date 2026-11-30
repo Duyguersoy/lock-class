@@ -28,6 +28,7 @@ class SchemaTests(unittest.TestCase):
 
     def test_selector_distinguishes_request_and_response(self):
         for raw, cls in (({"configs": {}}, LockClassRequest),
+                         ({"name": "LockClass", "inputs": None, "configs": {}}, LockClassRequest),
                          ({"outputs": {"outputDetections": {"value": []}}}, LockClassResponse)):
             selector = ConfigExecutor.model_validate({"value": {"value": raw}})
             self.assertIsInstance(selector.value.value, cls)
