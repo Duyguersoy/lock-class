@@ -112,6 +112,18 @@ class ExecutorIntegrationTests(unittest.TestCase):
         result = output["configs"]["executor"]["value"]["value"]["outputs"]
         self.assertFalse(result["outputDetections"]["value"][0]["classLocked"])
 
+    def test_live_frames_share_history_across_request_ids(self):
+        self.bootstrap["application"] = SimpleNamespace(
+            get_flow_uid=Mock(return_value="deployed-flow")
+        )
+        for frame in range(1, 4):
+            data = request_data(frame)
+            data["flowUID"] = f"request-{frame}"
+            output = validate_response(LockClass(Request(data), self.bootstrap).run())
+            detections = output["configs"]["executor"]["value"]["value"]["outputs"]
+            self.assertEqual(detections["outputDetections"]["value"][0]["classLocked"], frame == 3)
+        self.assertEqual(len(self.bootstrap["class_lock_states"]), 1)
+
     def test_matched_nodes_do_not_share_votes(self):
         for logical_node, frames in (("left", (1, 2, 3)), ("right", (1,))):
             for frame in frames:

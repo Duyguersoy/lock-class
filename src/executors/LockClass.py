@@ -62,7 +62,11 @@ class LockClass(Component):
             state_ttl=settings.stateTtl.value, reattach_window=settings.reattachWindow.value,
             reattach_iou=settings.reattachIou.value,
         )
-        node = (self.model.flowUID, self.model.uID, self.model.matchedID)
+        flow_uid = self.model.flowUID
+        if self.application is not None and self.debug != "True" and self.api != "True":
+            # Request IDs used to route frames can change within one live flow.
+            flow_uid = self.application.get_flow_uid(package_uID=self.model.uID) or flow_uid
+        node = (flow_uid, self.model.uID, self.model.matchedID)
         with self.bootstrap["class_lock_guard"]:
             return process_node(
                 self.bootstrap["class_lock_states"], node, parameters,

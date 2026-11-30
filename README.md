@@ -72,7 +72,10 @@ Set reattachWindow to 0 when history must never transfer between tracker IDs.
 - Frame indices must strictly increase. Missing indices break a challenger
   streak; repeated or decreasing indices are rejected.
 - A successful frame with a new loop or changed settings starts fresh history. video_end clears node history after processing.
-- State is process-local and isolated by flowUID, node uID and optional matchedID.
+- State is process-local and isolated by flow, node uID and optional matchedID.
+  During continuous execution, the executor uses the deployed flow UID when
+  available so that changes in request IDs between frames preserve vote history.
+  Run Flow and API requests use their request flow UID.
 - Independent worker processes do not share history. Restarting loses history.
 - A node history expires after 900 seconds without successful processing.
   Idle cleanup runs when a subsequent valid input reaches the shared registry.
@@ -89,10 +92,17 @@ Set reattachWindow to 0 when history must never transfer between tracker IDs.
 - Averaged supporting confidence is not a calibrated probability.
 - The component adds no direct external service connection, server or GPU
   requirement. Messaging is handled by the NovaVision SDK.
-- PyTorch is the development image used for SDK tests. Other images have
-  not been validated.
-- Automated tests do not establish successful live deployment.
-  Deployment 14632 reported an unresolved flow-processing error.
+
+### Verification
+
+- All 44 automated tests passed in the OpenCV image with the NovaVision SDK,
+  including a regression test for vote accumulation across changing request IDs.
+- In a local continuous run after applying the executor fix to the OpenCV
+  container, Track Class Lock returned responses for 99 distinct frames in 12
+  seconds. Across those frames, 29 distinct tracker IDs returned
+  `classLocked: true` at least once.
+- Clean deployment of the latest executor fix from `develop` is still pending
+  verification. The continuous run used a locally updated container.
 
 ## Development
 
