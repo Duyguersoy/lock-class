@@ -101,8 +101,13 @@ Set reattachWindow to 0 when history must never transfer between tracker IDs.
   container, Track Class Lock returned responses for 99 distinct frames in 12
   seconds. Across those frames, 29 distinct tracker IDs returned
   `classLocked: true` at least once.
-- Clean deployment of the latest executor fix from `develop` is still pending
-  verification. The continuous run used a locally updated container.
+- A local NovaVision deployment from `develop` at commit `1b47bff` was
+  verified. The deployed executor matched the commit, and the NovaVision Player
+  displayed annotated video frames.
+- The same commit was built into a wheel and installed in a fresh OpenCV
+  container using pip build isolation. The installed model imported successfully,
+  and all 44 SDK tests passed from a clean copy of the source. Production
+  deployment verification is pending.
 
 ## Development
 
